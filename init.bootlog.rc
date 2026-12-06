@@ -1,0 +1,23 @@
+# nekoOS diagnostic: capture boot logs to /metadata (readable from recovery).
+# Started at post-fs so the logd buffer dump still contains netbpfload's lines.
+
+on post-fs
+    start bootlog
+    start bpflog
+    start bootdmesg
+
+service bootlog /system/bin/sh -c "while ! mountpoint -q /metadata; do sleep 1; done; exec /system/bin/logcat -b all -v threadtime -f /metadata/bootlog.txt -r 1024 -n 4"
+    user root
+    seclabel u:r:su:s0
+    disabled
+
+service bpflog /system/bin/sh -c "while ! mountpoint -q /metadata; do sleep 1; done; exec /system/bin/logcat -b main -v threadtime -f /metadata/bpfmain.txt -r 1024 -n 2"
+    user root
+    seclabel u:r:su:s0
+    disabled
+
+service bootdmesg /system/bin/sh -c "sleep 60; /system/bin/dmesg > /metadata/bootdmesg.txt"
+    user root
+    seclabel u:r:su:s0
+    disabled
+    oneshot
