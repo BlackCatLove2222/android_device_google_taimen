@@ -64,3 +64,13 @@ PRODUCT_COPY_FILES += \
 # device/google/taimen/nekoos/overlay AND as replacements inside
 # vendor/lineage/overlay/common (the effective source, batch-9 finding).
 PRODUCT_PACKAGE_OVERLAYS += device/google/taimen/nekoos/overlay
+
+# nekoOS (build22, 2026-12-07): drop vim from the Lineage "Extra tools"
+# list (vendor/lineage/config/common.mk). The MindTheGapps GmsCore
+# (25.38.30, +24.5 MB vs the NikGapps payload) pushed system.img past
+# the fixed 2.5 GiB physical system partition
+# (BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2684354560, device/google/wahoo);
+# the partition size cannot grow, so a non-essential package must go.
+# vim's runtime + binary (~22.8 MB) is a developer debug utility; nano
+# remains as the on-device editor.
+PRODUCT_PACKAGES := $(filter-out vim,$(PRODUCT_PACKAGES))
